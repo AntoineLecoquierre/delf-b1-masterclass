@@ -24,6 +24,13 @@ PLANS = [
                 ('Twelve 50-minute sessions','taught by Antoine himself'),
                 ('A full mock exam','spoken and written, end to end')]),
 ]
+PLANS.append(
+  dict(slug='programme', eyebrow='One payment · no subscription', name='10-week Pass Programme',
+       n='12', price='€490', pill='€490 · one payment', per='over ten weeks', dots=3,
+       sub='Learn each paper, sit it timed,<br>then the whole exam.',
+       bullets=[('The full method','5 modules, 7 workbooks, 6 audios'),
+                ('Twelve 50-minute sessions','one to one, on video'),
+                ('A full mock exam','spoken and written, at the end')]))
 SKILLS = ['Listening','Reading','Writing','Speaking']
 
 FONTS = """
@@ -77,7 +84,7 @@ li b{color:#f6f1e4;font-weight:600;}
 <div class="left">
   <div class="num">%(n)s</div>
   <div class="numsub">50-minute sessions</div>
-  <div class="per">every month</div>
+  <div class="per">%(per)s</div>
   %(grid)s
 </div>
 <div class="right">
@@ -85,7 +92,7 @@ li b{color:#f6f1e4;font-weight:600;}
   <h1>%(name)s</h1>
   <div class="sub">%(sub)s</div>
   <ul>%(bullets)s</ul>
-  <div class="foot"><span class="pill">%(price)s / month</span><span class="site">delfmasterclass.com</span></div>
+  <div class="foot"><span class="pill">%(pill)s</span><span class="site">delfmasterclass.com</span></div>
 </div>"""
 
 SQ = """<!doctype html><meta charset="utf-8"><style>%(fonts)s
@@ -113,14 +120,15 @@ h1{font-family:PF;font-weight:800;font-size:84px;line-height:1.04;color:#f6f1e4;
 <div class="w">
   <div class="eyebrow">%(eyebrow)s</div>
   <div class="num">%(n)s</div>
-  <div class="numsub">50-minute sessions every month</div>
+  <div class="numsub">50-minute sessions %(per)s</div>
   <h1>%(name)s</h1>
   <div class="sub">%(sub)s</div>
   %(grid)s
-  <div class="foot"><span class="pill">%(price)s / month</span><span class="site">delfmasterclass.com</span></div>
+  <div class="foot"><span class="pill">%(pill)s</span><span class="site">delfmasterclass.com</span></div>
 </div>"""
 
 for p in PLANS:
+    p.setdefault('per','every month'); p.setdefault('pill',p['price']+' / month')
     ctx = dict(p, fonts=FONTS, grid=grid(p), bullets=bullets(p))
     io.open(os.path.join(D,'plan-%s-product.html'%p['slug']),'w',encoding='utf-8').write(LAND % ctx)
     io.open(os.path.join(D,'plan-%s-square.html'%p['slug']),'w',encoding='utf-8').write(SQ % ctx)
