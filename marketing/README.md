@@ -13,6 +13,8 @@ uploaded to Payhip by hand.
 | `plan-twice-weekly-square.jpg` | 1200×1200 | Twice weekly, shop grid |
 | `plan-intensive-product.jpg` | 1600×900 | Intensive product page |
 | `plan-intensive-square.jpg` | 1200×1200 | Intensive, shop grid |
+| `plan-programme-product.jpg` | 1600×900 | 10-week Pass Programme product page |
+| `plan-programme-square.jpg` | 1200×1200 | 10-week Pass Programme, shop grid |
 
 ## Regenerating
 
