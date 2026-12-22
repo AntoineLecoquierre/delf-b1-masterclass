@@ -466,7 +466,7 @@ footer{background:var(--teal);color:var(--sage);padding:44px 0 32px;font-size:14
           <li><svg><use href="#i-ck"/></svg>The official marking grids, explained</li>
           <li><svg><use href="#i-ck"/></svg>Yours for life, updates included</li>
         </ul>
-        <a class="btn btn-dark btn-block" href="https://cours.delfmasterclass.com/order?link=VQNXv&amp;pricing_plan=x2GZarQEBp">Get the course — €79</a>
+        <a class="btn btn-dark btn-block" href="https://cours.delfmasterclass.com/order?link=VQNXv&amp;pricing_plan=x2GZarQEBp" target="_blank" rel="noopener">Get the course — €79</a>
         <p class="of-note">Instant access · secure checkout</p>
       </div>
       <div class="of of-dark rv" id="coaching-offer">
@@ -510,8 +510,8 @@ footer{background:var(--teal);color:var(--sage);padding:44px 0 32px;font-size:14
       <h2 class="h2">One module for each part <em class="s">of the exam.</em></h2>
     </div>
     <div class="course-grid">
-      <div class="course-media rv">
-        <video src="images/course-livepreview.mp4" poster="images/course-livepreview-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Silent preview of sample lessons from the course"></video>
+      <div class="course-media">
+        <video id="preview" src="images/course-livepreview.mp4" poster="images/course-livepreview-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Silent preview of sample lessons from the course"></video>
         <div class="nums">
           <div><b>5</b>video lessons</div>
           <div><b>7</b>workbooks</div>
@@ -619,7 +619,7 @@ footer{background:var(--teal);color:var(--sage);padding:44px 0 32px;font-size:14
     <p class="lead">Tell me your level and your exam date. I'll tell you honestly what you need, even if that's only the course.</p>
     <div class="hero-cta">
       <a class="btn btn-wa" href="https://wa.me/41764771225?text=Hi%20Antoine%2C%20I%20have%20a%20question%20about%20the%20DELF%20B1." target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Message me on WhatsApp</a>
-      <a class="btn btn-gold" href="https://cours.delfmasterclass.com/order?link=VQNXv&amp;pricing_plan=x2GZarQEBp">Get the course — €79</a>
+      <a class="btn btn-gold" href="https://cours.delfmasterclass.com/order?link=VQNXv&amp;pricing_plan=x2GZarQEBp" target="_blank" rel="noopener">Get the course — €79</a>
     </div>
   </div>
 </section>
@@ -683,6 +683,19 @@ footer{background:var(--teal);color:var(--sage);padding:44px 0 32px;font-size:14
       entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
     }, {rootMargin:'0px 0px -6% 0px', threshold:0.05});
     items.forEach(function(el){ io.observe(el); });
+  }
+
+  // Play the course preview only while it is on screen. If the browser refuses
+  // to autoplay (iOS Low Power Mode does), show the controls so it can be tapped.
+  var vid = document.getElementById('preview');
+  if (vid) {
+    vid.muted = true;
+    var play = function(){ var p = vid.play(); if (p && p.catch) p.catch(function(){ vid.setAttribute('controls',''); }); };
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function(entries){
+        entries.forEach(function(e){ if (e.isIntersecting) play(); else vid.pause(); });
+      }, {threshold:0.25}).observe(vid);
+    } else { play(); }
   }
 
   var bar = document.getElementById('cookieBar');
