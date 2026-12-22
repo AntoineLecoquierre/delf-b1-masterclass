@@ -5,6 +5,8 @@ uploaded to Payhip by hand.
 
 | File | Size | Where it goes |
 |---|---|---|
+| `course-product.jpg` | 1600×900 | Course (€79) product page |
+| `course-square.jpg` | 1200×1200 | Course, shop grid |
 | `cheat-sheet-product.jpg` | 1600×900 | Cheat Sheet product page |
 | `cheat-sheet-square.jpg` | 1200×1200 | Shop grid, which crops to a square |
 | `plan-weekly-product.jpg` | 1600×900 | Weekly product page |
@@ -34,6 +36,11 @@ that differ, so the set stays consistent when a price or a session count
 changes. Run it, shoot the files it wrote, then downsample as above.
 
     python3 plan.py
+
+The course images come from `course.py` the same way: run it, then shoot
+`course-product.html` and `course-square.html`.
+
+    python3 course.py
 
 Fetch the fonts with a plain `curl` and no `-A` flag: sending a browser
 user-agent gets you woff2 back, and the @font-face rules here want TTFs.
