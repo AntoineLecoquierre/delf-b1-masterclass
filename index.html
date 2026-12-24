@@ -280,6 +280,11 @@ section{padding:88px 0;}
 /* course */
 .course-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;}
 .course-media video{width:100%;border-radius:var(--r);box-shadow:var(--shadow);}
+.pv{position:relative;}
+.pv-b{position:absolute;inset:0;display:grid;place-items:end center;width:100%;border:0;padding:0 0 4%;background:none;cursor:pointer;border-radius:var(--r);-webkit-tap-highlight-color:transparent;}
+.pv-b[hidden]{display:none;}
+.pv-b span{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:rgba(12,42,42,.92);box-shadow:0 6px 22px rgba(12,42,42,.28);}
+.pv-b svg{width:24px;height:24px;fill:#fff;}
 .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;}
 .nums div{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:14px 8px;text-align:center;font-size:13px;color:var(--muted);line-height:1.3;}
 .nums b{display:block;font-size:26px;color:var(--ink);letter-spacing:-.03em;}
@@ -513,7 +518,10 @@ footer{background:var(--teal);color:var(--sage);padding:44px 0 32px;font-size:14
     </div>
     <div class="course-grid">
       <div class="course-media">
-        <video id="preview" src="images/course-livepreview.mp4" poster="images/course-livepreview-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Silent preview of sample lessons from the course"></video>
+        <div class="pv">
+          <video id="preview" src="images/course-livepreview.mp4" poster="images/course-livepreview-poster.jpg" width="1280" height="720" muted loop playsinline preload="none" aria-label="Silent preview of sample lessons from the course"></video>
+          <button class="pv-b" id="previewBtn" type="button" aria-label="Play the silent course preview"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
+        </div>
         <div class="nums">
           <div><b>5</b>video lessons</div>
           <div><b>7</b>workbooks</div>
@@ -687,17 +695,29 @@ footer{background:var(--teal);color:var(--sage);padding:44px 0 32px;font-size:14
     items.forEach(function(el){ io.observe(el); });
   }
 
-  // Play the course preview only while it is on screen. If the browser refuses
-  // to autoplay (iOS Low Power Mode does), show the controls so it can be tapped.
-  var vid = document.getElementById('preview');
-  if (vid) {
-    vid.muted = true;
-    var play = function(){ var p = vid.play(); if (p && p.catch) p.catch(function(){ vid.setAttribute('controls',''); }); };
+  // Course preview. With a mouse, it plays by itself while it is on screen. On
+  // phones and tablets it never starts on its own: starting a video during a
+  // scroll makes some mobile browsers bring up their player. It waits for a tap.
+  var vid = document.getElementById('preview'), vbtn = document.getElementById('previewBtn');
+  if (vid && vbtn) {
+    var auto = window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+               !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+               'IntersectionObserver' in window;
+    var play = function(){
+      vid.muted = true; vbtn.hidden = true;
+      var p = vid.play();
+      // AbortError only means we paused before it had loaded: not a refusal.
+      if (p && p.catch) p.catch(function(e){ if (e.name !== 'AbortError') vbtn.hidden = false; });
+    };
+    var stop = function(){ vid.pause(); if (!auto) vbtn.hidden = false; };
+    vbtn.addEventListener('click', play);
+    if (auto) vbtn.hidden = true; else vid.addEventListener('click', stop);
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function(entries){
-        entries.forEach(function(e){ if (e.isIntersecting) play(); else vid.pause(); });
+        var on = entries[entries.length - 1].isIntersecting;
+        if (on && auto) play(); else if (!on && !vid.paused) stop();
       }, {threshold:0.25}).observe(vid);
-    } else { play(); }
+    }
   }
 
   var bar = document.getElementById('cookieBar');
